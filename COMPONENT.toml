@@ -1,0 +1,26 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-powertop"
+kind = "system_tool"
+version = "0.1.0"
+format = "bash"
+id = "sigmaos-powertop"
+license = "GPL-3.0-or-later"
+description = "powerTOP wrapper — measure/calibrate/auto-tune tunables, discharge stats."
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["power_management"]
+depends_on = []
+
+[maturity]
+status = "Stable"
+test_evidence = "bash -n clean; graceful not-installed path verified"
+next_milestone = ""

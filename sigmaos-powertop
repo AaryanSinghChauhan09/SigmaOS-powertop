@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# sigmaos-powertop — powerTOP wrapper for SigmaOS.
+# Calibrate, measure, and auto-tune tunables; charge/power stats.
+# Inspired by powerTOP itself and TLPUI's power tab.
+# Complements sigmaos-power (profiles) with per-device power measurement.
+#
+# Commands:
+#   sigmaos-powertop measure [SEC]   Measure for SEC seconds (default 20)
+#   sigmaos-powertop tunables        List tunables and their states
+#   sigmaos-powertop calibrate       Run calibration (~5 min)
+#   sigmaos-powertop auto            Apply all 'Good' tunables (needs root)
+#   sigmaos-powertop stats           Discharge rate + top consumers
+#   -h, --help                       Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 powertop missing.
+
+set -u
+PROG="sigmaos-powertop"
+POWERTOP="${SIGMAOS_POWERTOP:-powertop}"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  measure [SEC]      Measure device power for SEC seconds (default 20)
+  tunables           Show tunables with Good/Bad state
+  calibrate          Run full calibration (5+ min, screen off)
+  auto               Apply all 'Good' tunables (sudo)
+  stats              Discharge rate estimate + overview
+  -h, --help         Show this help
+EOF
+}
+
+have_powertop() {
+    command -v "$POWERTOP" >/dev/null 2>&1 || {
+        echo "$PROG: powertop not installed (sudo pacman -S powertop)" >&2; return 2; }
+}
+
+# Non-interactive powertop output via --time / CSV-ish parse
+cmd_measure() {
+    have_powertop || return 2
+    local secs="${1:-20}"
+    [[ "$secs" =~ ^[0-9]+$ ]] || { echo "Usage: $PROG measure [SEC]" >&2; return 1; }
+    echo "Measuring for ${secs}s — discharge the battery for best data"
+    "$POWERTOP" --time="$secs" --csv 2>/dev/null | head -30 || \
+        "$POWERTOP" --time="$secs" 2>/dev/null | head -40
+}
+
+cmd_tunables() {
+    have_powertop || return 2
+    "$POWERTOP" --auto-tune 2>/dev/null | head -5 || true
+    echo
+    echo "== Tunables (interactive powertop shows live states) =="
+    echo "Run: sudo powertop  —  Tunables tab lists Good/Bad per setting"
+    echo "Apply all good: $PROG auto"
+}
+
+cmd_calibrate() {
+    have_powertop || return 2
+    echo "Calibration takes ~5 minutes. Screen will flash. Ctrl-C to abort."
+    "$SUDO" "$POWERTOP" --calibrate 2>/dev/null || \
+        "$SUDO" "$POWERTOP" --calibrate
+}
+
+cmd_auto() {
+    have_powertop || return 2
+    "$SUDO" "$POWERTOP" --auto-tune && echo "Good tunables applied"
+}
+
+cmd_stats() {
+    have_powertop || return 2
+    # discharge rate line from powertop CSV header section
+    "$POWERTOP" --time=1 --csv 2>/dev/null | grep -iE 'discharge|power|usage' | head -10 || \
+        echo "(no battery data — powertop needs battery discharge to measure)"
+}
+
+case "${1:-stats}" in
+    measure)   shift; cmd_measure "$@" ;;
+    tunables)  cmd_tunables ;;
+    calibrate) cmd_calibrate ;;
+    auto)      cmd_auto ;;
+    stats|"") cmd_stats ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
