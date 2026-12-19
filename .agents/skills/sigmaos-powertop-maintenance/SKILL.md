@@ -1,6 +1,6 @@
 ---
 name: sigmaos-powertop-maintenance
-description: Maintain SigmaOS-powertop (sigmaos): powerTOP wrapper — measure/calibrate/auto-tune tunables, discharge stats.
+description: "Maintain SigmaOS-powertop (sigmaos): powerTOP wrapper — measure/calibrate/auto-tune tunables, discharge stats."
 ---
 
 # SigmaOS-powertop Maintenance & Parity Skill
