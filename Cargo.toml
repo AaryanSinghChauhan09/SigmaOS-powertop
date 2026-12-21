@@ -3,7 +3,7 @@ name = "sigmaos-powertop"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "powerTOP wrapper â measure/calibrate/auto-tune tunables, discharge stats."
+description = "powerTOP wrapper — measure/calibrate/auto-tune tunables, discharge stats."
 [[bin]]
 name = "sigmaos-powertop"
 path = "src/main.rs"
