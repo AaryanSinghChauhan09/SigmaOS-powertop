@@ -1,6 +1,6 @@
 ---
 name: sigmaos-debian-mint-parity
-description: Debian trixie and Linux Mint parity rules for SigmaOS-powertop (sigmaos, Rust).
+description: Debian trixie and Linux Mint parity rules for SigmaOS-powertop (sigmaos, Shell).
 ---
 
 # SigmaOS-powertop — Debian & Linux Mint Parity Skill
